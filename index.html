@@ -1840,10 +1840,10 @@ function drawFrame(){
   if(running){const s=(Date.now()-pT0)/1000;ctx.save();ctx.textAlign="right";ctx.textBaseline="top";ctx.font="800 18px Nunito,system-ui,sans-serif";ctx.fillStyle=s>300?"#C1272D":"#5F6B64";ctx.fillText(mmss(s)+" / 5:00",tx+tw-14,ty+10);ctx.restore();}
   const disp="\"LXGW WenKai TC\",\"Noto Sans TC\",sans-serif", wordF="Nunito,\"Avenir Next\",system-ui,sans-serif";
   if(pIdx<0||pIdx>=W.length){
-    const t=pIdx>=W.length?W.length+" 題唸完了":title;
+    const t=pIdx>=W.length?W.length+" 題唸完了"+(pPhase?"，保持在鏡頭前":""):title;
     fitText(t,tw-40,"700",disp,58); ctx.fillText(t,mid,ty+th*.45);
     ctx.font="700 "+Math.round(th*.075)+"px "+disp; ctx.fillStyle="#5DAE4B";
-    ctx.fillText(pIdx>=W.length?"完成":(running?"開場口白":"準備"),mid,ty+th*.45+56);
+    ctx.fillText(pPhase?pPhase.label+" · "+Math.max(1,Math.ceil((pPhase.end-Date.now())/1000))+" 秒":(pIdx>=W.length?"完成":(running?"開場口白":"準備")),mid,ty+th*.45+56);
     return;
   }
   const o=W[pIdx], showW=$("pShowW").checked, showC=$("pShowC").checked;
@@ -1924,15 +1924,18 @@ Object.values(blockImgs).forEach(im=>im.addEventListener("load",()=>{if(!raf&&!$
 try{document.fonts&&document.fonts.ready.then(()=>{if(!raf)drawFrame();});}catch(e){}
 
 const pSec=$("pSec");
-function pEstimate(){ const s=+pSec.value; if(s>0)estimate($("pEst"),W.length,s,2.5); else {$("pEst").className="timing";$("pEst").textContent="手動換題：注意整段要在 5 分鐘內唸完";} }
+function pEstimate(){ const s=+pSec.value; if(s>0)estimate($("pEst"),W.length,s,5,5); else {$("pEst").className="timing";$("pEst").textContent="手動換題：開場 5 秒＋"+W.length+" 題＋結尾 5 秒，注意整段要在 5 分鐘內唸完";} }
 pSec.addEventListener("input",()=>{$("pSecV").textContent=pSec.value;pEstimate();});
 let pT0=0;
 function drawPrompt(){ if(!raf)drawFrame(); }
-function schedule(){ clearTimeout(timer); const s=+pSec.value; if(running&&s>0)timer=setTimeout(nextPrompt,(pIdx<0?2.5:s)*1000); }
-function nextPrompt(){ if(!running)return; pIdx++; drawPrompt(); if(pIdx>=W.length){stopAll();return;} schedule(); }
-function startPrompt(){ running=true; pIdx=-1; pT0=Date.now(); drawPrompt(); schedule(); $("pStart").textContent="■ 停止提詞"; }
+let pPhase=null,pPhaseIv=null;
+function pPhaseStart(label,secs,done){ pPhase={label,end:Date.now()+secs*1000}; clearInterval(pPhaseIv); pPhaseIv=setInterval(drawPrompt,250); clearTimeout(timer);
+  timer=setTimeout(()=>{ pPhase=null; clearInterval(pPhaseIv); pPhaseIv=null; done(); },secs*1000); drawPrompt(); }
+function schedule(){ clearTimeout(timer); const s=+pSec.value; if(running&&s>0)timer=setTimeout(nextPrompt,s*1000); }
+function nextPrompt(){ if(!running||pPhase)return; pIdx++; drawPrompt(); if(pIdx>=W.length){pPhaseStart("結尾",5,stopAll);return;} schedule(); }
+function startPrompt(){ running=true; pIdx=-1; pT0=Date.now(); $("pStart").textContent="■ 停止提詞"; pPhaseStart("開場口白",5,nextPrompt); }
 function stopAll(){
-  running=false; clearTimeout(timer); $("pStart").textContent="▶ 開始提詞";
+  running=false; clearTimeout(timer); pPhase=null; clearInterval(pPhaseIv); pPhaseIv=null; $("pStart").textContent="▶ 開始提詞";
   if(vRec&&vRec.state!=="inactive"){try{vRec.stop();}catch(e){}}
   drawPrompt();
 }
@@ -1982,7 +1985,7 @@ $("cStop").addEventListener("click",stopAll);
 let aStream=null,aCtx=null,aAnalyser=null,aFullRec=null,aFullChunks=[],aClipRec=null,aRunning=false,aTimer=null,aMeterRaf=null;
 let aQueue=[],aIdx=-1,aClips={},aPeak=0,aFilter="all",aFullUrl=null;
 const aSec=$("aSec");
-function aEstimate(){ if(!$("aRange").options.length)return; estimate($("aEst"),aList().length,+aSec.value,3); }
+function aEstimate(){ if(!$("aRange").options.length)return; estimate($("aEst"),aList().length,+aSec.value,5,5); }
 aSec.addEventListener("input",()=>{$("aSecV").textContent=aSec.value;aEstimate();});
 let aT0=0,aClockT=null;
 function aClockTick(){const s=(Date.now()-aT0)/1000;const el=$("aElapsed");el.textContent=mmss(s)+" / 5:00";el.className="clock"+(s>300?" over":"");}
@@ -2016,7 +2019,8 @@ function meterLoop(){
 }
 function aShow(item){
   const title="字典"+LV.name+"認證";
-  if(item===0){$("aNum").textContent="開場口白";$("aSay").textContent=title;$("aWord").textContent="";$("aCode").innerHTML="";return;}
+  if(item==="end"){$("aNum").textContent="結尾 · 5 秒";$("aSay").textContent="全部唸完了";$("aWord").textContent="";$("aCode").innerHTML="";return;}
+  if(item===0){$("aNum").textContent="開場口白 · 5 秒";$("aSay").textContent=title;$("aWord").textContent="";$("aCode").innerHTML="";return;}
   if(item===null){$("aNum").textContent="準備";$("aSay").textContent=title;$("aWord").textContent="";$("aCode").innerHTML="";return;}
   const o=W[item-1];
   $("aNum").textContent=(aIdx)+" / "+(aQueue.length-1); $("aSay").textContent=pad(o.n);
@@ -2035,9 +2039,10 @@ function stopClip(){ if(aClipRec&&aClipRec.state!=="inactive"){aClipRec._peak=aP
 function aStep(){
   stopClip();
   aIdx++;
-  if(aIdx>=aQueue.length){aFinish();return;}
+  if(aIdx===aQueue.length){ aShow("end"); goCue(5); $("aClock").textContent="全部唸完了，保持安靜 5 秒，錄音會自動結束。"; clearTimeout(aTimer); aTimer=setTimeout(aStep,5000); return; }
+  if(aIdx>aQueue.length){aFinish();return;}
   const item=aQueue[aIdx]; aShow(item); startClip(item);
-  const secs=item===0?3:+aSec.value; goCue(secs);
+  const secs=item===0?5:+aSec.value; goCue(secs);
   $("aClock").textContent=item===0?"請說：「"+"字典"+LV.name+"認證"+"」":"請唸：題號 "+pad(item)+"，然後唸單字";
   clearInterval(aTimer);
   aTimer=setTimeout(aStep,secs*1000);
