@@ -800,6 +800,24 @@ nav.tabs .nav-end{position:static!important;box-shadow:none!important;padding-le
 .yr-note{font-size:13px;font-weight:700;color:var(--field-ink);background:var(--surface);border-radius:99px;padding:3px 12px;border:1.5px dashed var(--edge)}
 .yr-note:empty{display:none}
 @media (max-width:560px){.years button{padding:5px 12px;font-size:14px}.yr-note{font-size:12px}}
+/* ===== word search ===== */
+.wsearch{position:relative;z-index:20}
+.ws-box{display:flex;align-items:center;gap:8px;background:var(--surface);border:2px solid var(--edge);border-radius:14px;padding:4px 12px;box-shadow:var(--shadow)}
+.ws-box:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.ws-ic{font-size:17px}
+.ws-box input{flex:1;min-width:0;border:0;background:transparent;padding:8px 0;font:700 17px var(--f-word);color:var(--ink);outline:none}
+.ws-box input::placeholder{font:500 15px var(--f-body);color:var(--muted)}
+.ws-res{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--surface);border:2px solid var(--edge);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-height:min(60vh,460px);overflow:auto;padding:6px}
+.ws-item{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer}
+.ws-item:hover,.ws-item[aria-selected="true"]{background:var(--bg)}
+.ws-tag{font:800 12px var(--f-word);border-radius:99px;padding:1px 8px;color:#fff;background:var(--edge);white-space:nowrap}
+.ws-tag.y2027{background:var(--red)}
+.ws-lv{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.ws-w{font:800 18px var(--f-word);color:var(--ink);overflow-wrap:anywhere}
+.ws-w mark{background:var(--star-soft);color:inherit;border-radius:4px;padding:0 1px}
+.ws-item .code{grid-column:1/-1;--blk:20px}
+.ws-empty{padding:14px;color:var(--muted);text-align:center;font-size:14px}
+.ws-more{padding:6px 10px;color:var(--muted);font-size:12.5px;text-align:center}
 /* footer band */
 .linkish{border:0;background:none;color:var(--ink);text-decoration:underline;text-decoration-color:var(--green);text-underline-offset:3px;font-size:13.5px;padding:0 4px}
 footer.foot{background:var(--field);color:var(--field-ink);border:0;border-radius:22px;padding:16px 20px;margin-top:36px}
@@ -830,6 +848,12 @@ footer.foot a{color:var(--field-ink);text-decoration-color:var(--field-ink)}
     <button type="button" data-year="2027" aria-pressed="false"><b>2027</b> 新版試題</button>
     <button type="button" data-year="2026" aria-pressed="false"><b>2026</b> 歷屆考題</button>
     <span class="yr-note" id="yrNote"></span>
+  </div>
+  <div class="wsearch" role="search">
+    <label class="ws-box"><span class="ws-ic" aria-hidden="true">🔍</span>
+      <input id="wq" type="search" placeholder="查詢單字：輸入英文，例如 rank" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="查詢單字" aria-controls="wsRes" aria-expanded="false">
+    </label>
+    <div class="ws-res" id="wsRes" hidden role="listbox" aria-label="查詢結果"></div>
   </div>
   <div class="levels" id="levels" role="group" aria-label="選擇級別"></div>
 </header>
@@ -1334,7 +1358,8 @@ footer.foot a{color:var(--field-ink);text-decoration-color:var(--field-ink)}
         <li><b>瀏覽器</b>：手機用 Safari（iPhone）或 Chrome（Android），電腦用 Chrome。</li>
         <li><b>權限</b>：第一次錄音、錄影時，請按「允許」使用麥克風和相機。</li>
         <li><b>姓名</b>：到「認證須知」填姓名，錄好的檔案會自動命名為「姓名_字典○級認證」。</li>
-        <li><b>試題年度</b>：級別上方可以切換「2027 新版試題」和「2026 歷屆考題」。兩個年度的會了／再練、★ 重點分開記錄，備份檔會一起帶走。2027 版目前用 Kokoro AI 語音朗讀，真人音檔準備中。</li>
+        <li><b>查詢單字</b>：在級別上方的搜尋欄輸入英文（打幾個字母就會出現），會同時找 2026、2027 兩個年度三個級別，點結果就打開那個字的字卡，可聽音檔、標記會了／再練或加入重點。</li>
+      <li><b>試題年度</b>：級別上方可以切換「2027 新版試題」和「2026 歷屆考題」。兩個年度的會了／再練、★ 重點分開記錄，備份檔會一起帶走。2027 版目前用 Kokoro AI 語音朗讀，真人音檔準備中。</li>
       <li><b>紀錄存在哪</b>：★ 重點、會了／再練、日程打勾、每日打卡都存在這台裝置的瀏覽器裡；換裝置前先到「重點複習」匯出備份。</li>
         <li><b>錄好的影片</b>：只暫存在目前頁面，請先下載再關閉或重新整理。</li>
         <li><b>音檔</b>：每個單字都是真人示範音檔，請打開聲音（iPhone 側邊靜音鍵要關閉）。</li>
@@ -1737,7 +1762,7 @@ function wcCode(o){
 }
 function wcRender(){
   const o=W[WCN-1], i=LG.list.indexOf(WCN), s=S[WCN]||0;
-  $("wcNum").textContent="字典"+LV.name+" 第 "+pad(o.n)+" 題"+(i>=0?"・"+(i+1)+" / "+LG.list.length:"");
+  $("wcNum").textContent=YEAR+"・字典"+LV.name+" 第 "+pad(o.n)+" 題"+(i>=0?"・"+(i+1)+" / "+LG.list.length:"");
   $("wcCode").innerHTML=wcCode(o);
   $("wcWord").textContent=o.w; $("wcWord").classList.toggle("cover",$("wcHide").checked&&!WCN_SHOWN);
   $("wcOk").setAttribute("aria-pressed",s===1); $("wcAgain").setAttribute("aria-pressed",s===2);
@@ -2892,6 +2917,37 @@ function switchYear(y){
   renderYears();
 }
 $("years").addEventListener("click",e=>{ const b=e.target.closest("[data-year]"); if(b)switchYear(b.dataset.year); });
+/* word search: both years, all levels */
+const WS_ALL=[]; [["2027",LEVELS_2027],["2026",LEVELS_2026]].forEach(([y,lvs])=>lvs.forEach(l=>l.items.forEach(([n,w,k])=>WS_ALL.push({y,key:l.key,lv:l.name,n,w,k,lw:w.toLowerCase()}))));
+let wsHits=[], wsSel=-1;
+function wsEsc(t){return t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function wsRun(){
+  const q=$("wq").value.trim().toLowerCase(), box=$("wsRes");
+  if(!q){ box.hidden=true; $("wq").setAttribute("aria-expanded","false"); return; }
+  const qq=q.replace(/[^a-z' -]/g,"");
+  wsHits=WS_ALL.map(o=>{ const i=qq?o.lw.indexOf(qq):-1; return i<0?null:{o,r:(o.lw===qq?0:i===0?1:2)*10000+(o.y==="2027"?0:5000)+(+o.key[1])*200+o.n}; }).filter(Boolean).sort((a,b)=>a.r-b.r).map(x=>x.o);
+  wsSel=wsHits.length?0:-1;
+  const show=wsHits.slice(0,40);
+  box.innerHTML=show.length?show.map((o,i)=>{ const at=o.lw.indexOf(qq); const w=wsEsc(o.w.slice(0,at))+"<mark>"+wsEsc(o.w.slice(at,at+qq.length))+"</mark>"+wsEsc(o.w.slice(at+qq.length));
+      return '<button class="ws-item" role="option" data-i="'+i+'" aria-selected="'+(i===wsSel)+'"><span class="ws-tag y'+o.y+'">'+o.y+'</span><span class="ws-lv">字典'+o.lv+' 第 '+pad(o.n)+' 題</span><span class="ws-w">'+w+'</span><span class="code">'+codeHTML(o.k)+'</span></button>'; }).join("")+(wsHits.length>40?'<div class="ws-more">還有 '+(wsHits.length-40)+' 筆，請多打幾個字母</div>':"")
+    :'<div class="ws-empty">2026、2027 年的試題裡都沒有「'+wsEsc(q)+'」</div>';
+  box.hidden=false; $("wq").setAttribute("aria-expanded","true");
+}
+function wsPaint(){ $("wsRes").querySelectorAll(".ws-item").forEach((b,i)=>{ b.setAttribute("aria-selected",i===wsSel); if(i===wsSel)b.scrollIntoView({block:"nearest"}); }); }
+function wsOpen(i){ const o=wsHits[i]; if(!o)return; $("wsRes").hidden=true; $("wq").setAttribute("aria-expanded","false");
+  switchYear(o.y); if(LV.key!==o.key)setLevel(o.key);
+  LG={ch:"",list:wsHits.filter(h=>h.y===o.y&&h.key===o.key).map(h=>h.n)}; openWC(o.n); }
+$("wq").addEventListener("input",wsRun);
+$("wq").addEventListener("focus",()=>{ if($("wq").value.trim())wsRun(); });
+$("wq").addEventListener("keydown",e=>{
+  const n=Math.min(wsHits.length,40);
+  if(e.key==="ArrowDown"&&n){ e.preventDefault(); wsSel=(wsSel+1)%n; wsPaint(); }
+  else if(e.key==="ArrowUp"&&n){ e.preventDefault(); wsSel=(wsSel-1+n)%n; wsPaint(); }
+  else if(e.key==="Enter"){ e.preventDefault(); if(wsSel>=0)wsOpen(wsSel); }
+  else if(e.key==="Escape"){ $("wq").value=""; $("wsRes").hidden=true; }
+});
+$("wsRes").addEventListener("click",e=>{ const b=e.target.closest(".ws-item"); if(b)wsOpen(+b.dataset.i); });
+document.addEventListener("click",e=>{ if(!e.target.closest(".wsearch"))$("wsRes").hidden=true; });
 /* switch level */
 function setLevel(key){
   const lv=LEVELS.find(l=>l.key===key)||LEVELS[0];
