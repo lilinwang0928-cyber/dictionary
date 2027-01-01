@@ -1471,11 +1471,16 @@ footer.foot a{color:var(--field-ink);text-decoration-color:var(--field-ink)}
           <li><b>設備不需專業級</b><span>確保影像、聲音清晰流暢，<em>能清楚辨認臉部嘴型</em>，並選擇合適的拍攝地點即可。例：安靜、光線充足的室內最佳。</span></li>
           <li><b>全程一鏡到底</b><span>拍攝過程<em>請勿剪輯、暫停</em>，影片須一鏡到底完成錄製。</span></li>
         </ul>
-        <div class="yt">
-          <button class="yt-cover" id="ytPlay" type="button" aria-label="播放示範影片"><span class="yt-btn">▶</span><span class="yt-t">示範影片：字典認證怎麼唸、怎麼拍</span></button>
-        </div>
-        <p class="film-links"><a class="btn" href="https://youtu.be/bXoHAuHRmGc" target="_blank" rel="noopener">▶ 在 YouTube 開啟示範影片 ↗</a></p>
         <p class="hint" style="margin:8px 0 0">蕭博士 SoR 美語保有使用本認證影片之權限。</p>
+      </article>
+
+      <article class="ocard upload-card">
+        <h2 class="otab">認證影片上傳操作說明</h2>
+        <p>錄好影片後：存到<em>個人 Google 雲端硬碟</em> → <em>資料夾設為共享</em> → 把雲端連結<em>貼到報名表單</em>。不熟悉操作的話，跟著官方影片做一次就會。</p>
+        <div class="yt">
+          <button class="yt-cover" id="ytPlay" type="button" aria-label="播放認證影片上傳操作說明"><span class="yt-btn">▶</span><span class="yt-t">認證影片上傳操作說明・蕭博士 SoR 美語</span></button>
+        </div>
+        <p class="film-links"><a class="btn" href="https://youtu.be/bXoHAuHRmGc" target="_blank" rel="noopener">▶ 在 YouTube 開啟上傳操作說明 ↗</a></p>
       </article>
 
       <article class="ocard">
@@ -2978,7 +2983,7 @@ function switchYear(y){
 }
 $("years").addEventListener("click",e=>{ const b=e.target.closest("[data-year]"); if(b)switchYear(b.dataset.year); });
 document.addEventListener("click",e=>{ const g=e.target.closest("[data-golv]"); if(!g)return; switchYear("2027"); setLevel(g.dataset.golv); const t=document.querySelector('nav.tabs button[data-target="overview"]'); if(t){t.click(); window.scrollTo({top:0,behavior:"smooth"});} });
-$("ytPlay").addEventListener("click",()=>{ const f=document.createElement("iframe"); f.src="https://www.youtube-nocookie.com/embed/bXoHAuHRmGc?autoplay=1&rel=0"; f.title="字典認證示範影片"; f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen=true; $("ytPlay").replaceWith(f); });
+$("ytPlay").addEventListener("click",()=>{ const f=document.createElement("iframe"); f.src="https://www.youtube-nocookie.com/embed/bXoHAuHRmGc?autoplay=1&rel=0"; f.title="認證影片上傳操作說明"; f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen=true; $("ytPlay").replaceWith(f); });
 /* word search: both years, all levels */
 const WS_ALL=[]; [["2027",LEVELS_2027],["2026",LEVELS_2026]].forEach(([y,lvs])=>lvs.forEach(l=>l.items.forEach(([n,w,k])=>WS_ALL.push({y,key:l.key,lv:l.name,n,w,k,lw:w.toLowerCase()}))));
 let wsHits=[], wsSel=-1;
