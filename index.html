@@ -1282,7 +1282,7 @@ footer.foot a{color:var(--field-ink);text-decoration-color:var(--field-ink)}
     <article class="ocard">
       <h2 class="otab">正式錄影區</h2>
       <p>這裡錄的是要上傳的<b>正式認證影片</b>：只錄你的畫面和聲音，不加字幕。題目提示顯示在鏡頭預覽<b>下方</b>，只有你看得到，不會錄進影片。進入錄影區後可以選<b>去背背景</b>（素白、淺灰、薄荷綠、柔光，或 SoR藍灰、SoR安迪哥、SoR相撲、SoR手牽手背板）和<b>美顏</b>，讓畫面乾淨、沒有雜物。</p>
-      <p><b>依示範影片作答</b>：開場先唸「字典○○認證」，之後每一題<b>先唸題號、再唸單字</b>；全程一鏡到底，不剪輯、不暫停。<a class="linkish" data-go="info">看影片拍攝須知</a></p>
+      <p><b>依示範影片作答</b>：開場先唸「字典○○認證」，之後每一題<b>先唸題號、再唸單字</b>；全程一鏡到底，不剪輯、不暫停。<a class="linkish" data-go="info">看影片拍攝須知與示範影片</a></p>
       <p>按下開始後，錄影會先留 <b>5 秒開場</b>（唸「字典○○認證」），接著逐題唸；最後一題唸完再留 <b>5 秒結尾</b>，然後自動停止。預估時間＝開場 5 秒＋題數 × 每題秒數＋結尾 5 秒。</p>
       <div class="f-setup">
         <div class="f-row"><span>級別</span><b id="fsLevel">字典初級認證・120 題</b></div>
@@ -1471,6 +1471,10 @@ footer.foot a{color:var(--field-ink);text-decoration-color:var(--field-ink)}
           <li><b>設備不需專業級</b><span>確保影像、聲音清晰流暢，<em>能清楚辨認臉部嘴型</em>，並選擇合適的拍攝地點即可。例：安靜、光線充足的室內最佳。</span></li>
           <li><b>全程一鏡到底</b><span>拍攝過程<em>請勿剪輯、暫停</em>，影片須一鏡到底完成錄製。</span></li>
         </ul>
+        <div class="yt">
+          <button class="yt-cover" data-yt="l-AqJFhqT9M" data-title="字典認證示範影片" type="button" aria-label="播放字典認證示範影片"><span class="yt-btn">▶</span><span class="yt-t">字典認證示範影片・蕭博士 SoR 美語</span></button>
+        </div>
+        <p class="film-links"><a class="btn" href="https://youtu.be/l-AqJFhqT9M" target="_blank" rel="noopener">▶ 在 YouTube 開啟示範影片 ↗</a></p>
         <p class="hint" style="margin:8px 0 0">蕭博士 SoR 美語保有使用本認證影片之權限。</p>
       </article>
 
@@ -1478,7 +1482,7 @@ footer.foot a{color:var(--field-ink);text-decoration-color:var(--field-ink)}
         <h2 class="otab">認證影片上傳操作說明</h2>
         <p>錄好影片後：存到<em>個人 Google 雲端硬碟</em> → <em>資料夾設為共享</em> → 把雲端連結<em>貼到報名表單</em>。不熟悉操作的話，跟著官方影片做一次就會。</p>
         <div class="yt">
-          <button class="yt-cover" id="ytPlay" type="button" aria-label="播放認證影片上傳操作說明"><span class="yt-btn">▶</span><span class="yt-t">認證影片上傳操作說明・蕭博士 SoR 美語</span></button>
+          <button class="yt-cover" data-yt="bXoHAuHRmGc" data-title="認證影片上傳操作說明" type="button" aria-label="播放認證影片上傳操作說明"><span class="yt-btn">▶</span><span class="yt-t">認證影片上傳操作說明・蕭博士 SoR 美語</span></button>
         </div>
         <p class="film-links"><a class="btn" href="https://youtu.be/bXoHAuHRmGc" target="_blank" rel="noopener">▶ 在 YouTube 開啟上傳操作說明 ↗</a></p>
       </article>
@@ -2983,7 +2987,7 @@ function switchYear(y){
 }
 $("years").addEventListener("click",e=>{ const b=e.target.closest("[data-year]"); if(b)switchYear(b.dataset.year); });
 document.addEventListener("click",e=>{ const g=e.target.closest("[data-golv]"); if(!g)return; switchYear("2027"); setLevel(g.dataset.golv); const t=document.querySelector('nav.tabs button[data-target="overview"]'); if(t){t.click(); window.scrollTo({top:0,behavior:"smooth"});} });
-$("ytPlay").addEventListener("click",()=>{ const f=document.createElement("iframe"); f.src="https://www.youtube-nocookie.com/embed/bXoHAuHRmGc?autoplay=1&rel=0"; f.title="認證影片上傳操作說明"; f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen=true; $("ytPlay").replaceWith(f); });
+document.addEventListener("click",e=>{ const b=e.target.closest(".yt-cover[data-yt]"); if(!b)return; const f=document.createElement("iframe"); f.src="https://www.youtube-nocookie.com/embed/"+b.dataset.yt+"?autoplay=1&rel=0"; f.title=b.dataset.title||"影片"; f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen=true; b.replaceWith(f); });
 /* word search: both years, all levels */
 const WS_ALL=[]; [["2027",LEVELS_2027],["2026",LEVELS_2026]].forEach(([y,lvs])=>lvs.forEach(l=>l.items.forEach(([n,w,k])=>WS_ALL.push({y,key:l.key,lv:l.name,n,w,k,lw:w.toLowerCase()}))));
 let wsHits=[], wsSel=-1;
