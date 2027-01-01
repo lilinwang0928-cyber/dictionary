@@ -854,6 +854,11 @@ footer.foot a{color:#fff;text-decoration-color:#fff}
 .yt-cover:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
 .film-links{margin:10px 0 0}
 .film-links .btn{color:var(--ink)}
+/* commute read-aloud */
+.commute{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:8px 12px}
+.commute .seg button{padding:4px 12px}
+.ra-chk{font-size:14px!important;font-weight:700}
+.raf-btn.ic{padding:9px 12px}
 /* footer band */
 .linkish{border:0;background:none;color:var(--ink);text-decoration:underline;text-decoration-color:var(--green);text-underline-offset:3px;font-size:13.5px;padding:0 4px}
 footer.foot{background:var(--field);color:var(--field-ink);border:0;border-radius:22px;padding:16px 20px;margin-top:36px}
@@ -1004,14 +1009,19 @@ footer.foot a{color:var(--field-ink);text-decoration-color:var(--field-ink)}
       <button data-filter="1" aria-pressed="false">已會</button>
       <button data-filter="star" aria-pressed="false">★ 重點</button>
     </div>
-    <span class="ra">
-      <button class="btn primary" id="raGo">▶ 一次唸完所有單字</button>
+    <div class="commute" role="group" aria-label="通勤朗讀">
+      <button class="btn primary" id="raGo">🎧 通勤朗讀</button>
+      <span class="seg" role="group" aria-label="播放順序"><button data-raord="seq" aria-pressed="true">依序</button><button data-raord="rand" aria-pressed="false">隨機</button></span>
+      <label class="check ra-chk" for="raLoop"><input type="checkbox" id="raLoop"> 循環播放</label>
+      <label class="ra-gap" for="raRep">每字
+        <select id="raRep"><option value="1" selected>唸 1 次</option><option value="2">唸 2 次</option></select>
+      </label>
       <label class="ra-gap" for="raGap">間隔
-        <select id="raGap"><option value="0.4">短</option><option value="0.9" selected>中</option><option value="1.6">長（可跟讀）</option></select>
+        <select id="raGap"><option value="0.6">短</option><option value="1.2" selected>中</option><option value="2.2">長（可跟讀）</option></select>
       </label>
       <span class="ra-prog" id="raProg"></span>
-    </span>
-    <span class="hint">點卡片：聽單字。「一次唸完」會依照目前篩選，從第一題唸到最後一題。</span>
+    </div>
+    <span class="hint">點卡片：聽單字。「通勤朗讀」會把目前篩選的單字接成一整段音軌播放，手機鎖屏或切到別的 App 也會繼續唸；鎖屏畫面可暫停、上一個、下一個。</span>
   </div>
   <div class="grid" id="grid"></div>
 </section>
@@ -1408,7 +1418,7 @@ footer.foot a{color:var(--field-ink);text-decoration-color:var(--field-ink)}
     <ol class="gd-flow">
       <li class="s0"><b>✅ 每日打卡</b><span>練完來蓋章：會自動勾出今天打開過的練習，累積連續天數，每天一句鼓勵小語。</span><button class="btn" data-go="checkin">打開</button></li>
       <li class="s0"><b>📅 練習日程</b><span>選開始月份，每天照「今天要做什麼」練；一級兩個月，月底 23:59 截止。</span><button class="btn" data-go="plan">打開</button></li>
-      <li class="s1"><b>1 試題總覽</b><span>看官方試題卷；點卡片聽單字，或按「一次唸完」跟讀全卷，可暫停、停止。</span><button class="btn" data-go="overview">打開</button></li>
+      <li class="s1"><b>1 試題總覽</b><span>看官方試題卷；點卡片聽單字，或按「通勤朗讀」把全卷接成一段音軌，可依序／隨機、循環播放，鎖屏也會繼續唸。</span><button class="btn" data-go="overview">打開</button></li>
       <li class="s1"><b>2 逐題練習</b><span>先看 SoR專利注音積木自己唸，再翻開聽音檔；鍵盤：空白鍵翻開、← → 換題、1 會了、2 再練、S 加星號。</span><button class="btn" data-go="drill">打開</button></li>
       <li class="s1"><b>3 ★ 重點複習</b><span>打過星號的題目會收在這裡，一輪輪洗牌反覆練；下方可匯出、匯入備份。</span><button class="btn" data-go="review">打開</button></li>
       <li class="s2"><b>4 模擬錄音</b><span>倒數後一次錄完，每題開始畫面會閃綠框（不出聲）；錄完逐題回聽、和標準音檔比較，不滿意可刪除重錄。</span><button class="btn" data-go="audio">打開</button></li>
@@ -1568,7 +1578,9 @@ footer.foot a{color:var(--field-ink);text-decoration-color:var(--field-ink)}
   <span class="raf-num" id="rafNum">01</span>
   <span class="raf-word" id="rafWord">rank</span>
   <span class="raf-prog" id="rafProg">1 / 120</span>
+  <button class="raf-btn ic" id="rafPrev" aria-label="上一個">⏮</button>
   <button class="raf-btn" id="rafPause">⏸ 暫停</button>
+  <button class="raf-btn ic" id="rafNext" aria-label="下一個">⏭</button>
   <button class="raf-btn stop" id="rafStop">⏹ 停止朗讀</button>
 </div>
 <div class="wc-ov" id="wc" hidden role="dialog" aria-modal="true" aria-label="單字字卡">
@@ -2621,43 +2633,90 @@ $("sbStop").addEventListener("click",()=>{ $("cStop").click(); });
 $("sbExit").addEventListener("click",exitStudio);
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("record").classList.contains("sfull"))exitStudio(); });
 
-/* ===== read-all: play every visible word in order ===== */
-let RA=null;
+/* ===== commute read-aloud: one continuous track so it keeps playing on a locked screen ===== */
+let RA=null, RA_ORD="seq", RA_CTX=null; const RA_PCM={};
+const raAud=new Audio(); raAud.preload="auto"; raAud.setAttribute("playsinline",""); 
+function raSilence(){ const sr=8000,n=800,b=new ArrayBuffer(44+n*2),v=new DataView(b); const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([b],{type:"audio/wav"})); }
+function raWav(f32,sr){ const n=f32.length,b=new ArrayBuffer(44+n*2),v=new DataView(b); const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  for(let i=0,o=44;i<n;i++,o+=2){ const x=Math.max(-1,Math.min(1,f32[i])); v.setInt16(o,x<0?x*0x8000:x*0x7FFF,true); }
+  return new Blob([b],{type:"audio/wav"}); }
+async function raPcm(y,k,n){ const id=y+k+n; if(RA_PCM[id])return RA_PCM[id];
+  const src=(AUD_CACHE[y][k]||{})[n]; if(!src)return null;
+  const buf=await (await fetch(src)).arrayBuffer(); const ab=await RA_CTX.decodeAudioData(buf);
+  // mono, downsample to 24 kHz
+  const ch=ab.getChannelData(0), r=ab.sampleRate/24000, out=new Float32Array(Math.floor(ch.length/r));
+  for(let i=0;i<out.length;i++){ const a=Math.floor(i*r), b=Math.min(ch.length,Math.floor((i+1)*r)); let sm=0; for(let j=a;j<b;j++)sm+=ch[j]; out[i]=sm/Math.max(1,b-a); }
+  return RA_PCM[id]=out; }
+function raShuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+async function raBuild(list,token){
+  const y=YEAR,k=LV.key, SR=24000, gap=+$("raGap").value, rep=+$("raRep").value;
+  await loadAudio(y,k);
+  if(!RA_CTX){ const C=window.AudioContext||window.webkitAudioContext; RA_CTX=new C(); }
+  const parts=[], segs=[]; let t=0.4; parts.push(new Float32Array(Math.round(0.4*SR)));
+  for(let i=0;i<list.length;i++){
+    if(!RA||RA.token!==token)return null;
+    if(i%10===0)$("raProg").textContent="準備音軌… "+i+" / "+list.length;
+    const pcm=await raPcm(y,k,list[i]); if(!pcm)continue;
+    const st=t;
+    for(let r=0;r<rep;r++){ parts.push(pcm); t+=pcm.length/SR; const g=Math.round((r<rep-1?0.7:gap)*SR); parts.push(new Float32Array(g)); t+=g/SR; }
+    segs.push({n:list[i],s:st,e:t});
+  }
+  const len=parts.reduce((a,p)=>a+p.length,0), all=new Float32Array(len); let o=0; parts.forEach(p=>{all.set(p,o);o+=p.length;});
+  return {blob:raWav(all,SR),segs};
+}
+function raSeg(){ if(!RA||!RA.segs)return -1; const t=raAud.currentTime; let i=RA.segs.findIndex(g=>t<g.e); return i<0?RA.segs.length-1:i; }
+function raShow(i){
+  if(!RA||!RA.segs||i<0)return; if(i===RA.cur)return; RA.cur=i;
+  const g=RA.segs[i], o=W[g.n-1]; if(!o)return;
+  $("rafNum").textContent=pad(g.n); $("rafWord").textContent=o.w; $("rafProg").textContent=(i+1)+" / "+RA.segs.length; $("raProg").textContent=(i+1)+" / "+RA.segs.length+(RA.loop?"・循環":"");
+  if(!document.hidden){ document.querySelectorAll(".card.playing").forEach(c=>c.classList.remove("playing"));
+    const card=!$("overview").hidden&&grid.querySelector('.card[data-n="'+g.n+'"]'); if(card){ card.classList.add("playing"); card.scrollIntoView({block:"center",behavior:"smooth"}); } }
+  try{ if("mediaSession" in navigator) navigator.mediaSession.metadata=new MediaMetadata({title:o.w,artist:YEAR+"・字典"+LV.name+" 第 "+pad(g.n)+" 題",album:"單字認證練功房・通勤朗讀",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]}); }catch(e){}
+}
+function raJump(d){ if(!RA||!RA.segs)return; const base=RA.cur>=0?RA.cur:raSeg(), i=Math.max(0,Math.min(RA.segs.length-1,base+d)); raAud.currentTime=RA.segs[i].s+0.01; RA.cur=-1; raShow(i); if(raAud.paused)raAud.play().catch(()=>{}); }
 function raStop(){
-  if(!RA)return; clearTimeout(RA.t); try{RA.a&&RA.a.pause();}catch(e){} try{speechSynthesis.cancel();}catch(e){}
+  if(!RA)return; RA.token=-1; try{raAud.pause();}catch(e){} try{ if(raAud.src.startsWith("blob:"))URL.revokeObjectURL(raAud.src); }catch(e){} raAud.removeAttribute("src"); try{raAud.load();}catch(e){}
   document.querySelectorAll(".card.playing").forEach(c=>c.classList.remove("playing"));
-  RA=null; $("raGo").textContent="▶ 一次唸完所有單字"; $("raGo").classList.remove("on"); $("raProg").textContent="";
+  RA=null; $("raGo").textContent="🎧 通勤朗讀"; $("raGo").classList.remove("on");
   $("raFloat").hidden=true; document.body.classList.remove("ra-on");
+  try{ if("mediaSession" in navigator){ navigator.mediaSession.metadata=null; navigator.mediaSession.playbackState="none"; } }catch(e){}
 }
-function raStep(){
-  if(!RA)return;
-  document.querySelectorAll(".card.playing").forEach(c=>c.classList.remove("playing"));
-  if(RA.i>=RA.list.length){ const n=RA.list.length; raStop(); $("raProg").textContent="唸完 "+n+" 題"; return; }
-  const n=RA.list[RA.i], o=W[n-1], card=grid.querySelector('.card[data-n="'+n+'"]');
-  if(card){ card.classList.add("playing"); card.scrollIntoView({block:"center",behavior:"smooth"}); }
-  $("raProg").textContent=(RA.i+1)+" / "+RA.list.length;
-  $("rafNum").textContent=pad(n); $("rafWord").textContent=o.w; $("rafProg").textContent=(RA.i+1)+" / "+RA.list.length; $("rafPause").textContent="⏸ 暫停";
-  const gap=+$("raGap").value*1000, next=()=>{ if(!RA)return; RA.i++; if(RA.paused){RA.wait=true;return;} RA.t=setTimeout(raStep,gap); };
-  const src=AUDIO[LV.key]&&AUDIO[LV.key][n];
-  if(src){ const a=new Audio(src); RA.a=a; a.onended=next; a.onerror=next; a.play().catch(next); }
-  else { ttsSpeak(o.w); RA.t=setTimeout(next,1200); }
-}
-$("raGo").addEventListener("click",()=>{
+raAud.addEventListener("timeupdate",()=>raShow(raSeg()));
+raAud.addEventListener("ended",()=>{ if(!RA)return; const n=RA.segs.length; raStop(); $("raProg").textContent="唸完 "+n+" 題"; });
+raAud.addEventListener("play",()=>{ $("rafPause").textContent="⏸ 暫停"; try{navigator.mediaSession.playbackState="playing";}catch(e){} });
+raAud.addEventListener("pause",()=>{ if(RA)$("rafPause").textContent="▶ 繼續"; try{navigator.mediaSession.playbackState="paused";}catch(e){} });
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&RA){ RA.cur=-1; raShow(raSeg()); } });
+try{ if("mediaSession" in navigator){ const ms=navigator.mediaSession;
+  ms.setActionHandler("play",()=>raAud.play()); ms.setActionHandler("pause",()=>raAud.pause());
+  ms.setActionHandler("previoustrack",()=>raJump(-1)); ms.setActionHandler("nexttrack",()=>raJump(1));
+  try{ms.setActionHandler("stop",raStop);}catch(e){} } }catch(e){}
+document.querySelectorAll("[data-raord]").forEach(b=>b.addEventListener("click",()=>{ RA_ORD=b.dataset.raord; document.querySelectorAll("[data-raord]").forEach(x=>x.setAttribute("aria-pressed",x===b)); try{localStorage.setItem(KEY+"-raord",RA_ORD);}catch(e){} }));
+try{ const o=localStorage.getItem(KEY+"-raord"); if(o==="rand"){ RA_ORD="rand"; document.querySelectorAll("[data-raord]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.raord==="rand")); } if(localStorage.getItem(KEY+"-raloop")==="1")$("raLoop").checked=true; }catch(e){}
+$("raLoop").addEventListener("change",()=>{ raAud.loop=$("raLoop").checked; if(RA){RA.loop=raAud.loop; RA.cur=-1; raShow(raSeg());} try{localStorage.setItem(KEY+"-raloop",raAud.loop?"1":"0");}catch(e){} });
+$("raGo").addEventListener("click",async()=>{
   if(RA){ raStop(); return; }
-  const list=[...grid.querySelectorAll(".card")].filter(c=>!c.hidden).map(c=>+c.dataset.n);
+  let list=[...grid.querySelectorAll(".card")].filter(c=>!c.hidden).map(c=>+c.dataset.n);
   if(!list.length){ $("raProg").textContent="目前篩選沒有題目"; return; }
+  if(RA_ORD==="rand")list=raShuffle(list);
   try{ clipPlayer&&clipPlayer.pause(); }catch(e){}
-  RA={list,i:0,t:null,a:null,paused:false,wait:false}; $("raGo").textContent="⏹ 停止朗讀"; $("raGo").classList.add("on");
-  $("raFloat").hidden=false; document.body.classList.add("ra-on"); raStep();
+  // unlock the media element inside the tap so it may start later (iOS)
+  raAud.src=raSilence(); raAud.play().catch(()=>{});
+  const token=Date.now(); RA={token,segs:null,cur:-1,loop:$("raLoop").checked};
+  $("raGo").textContent="⏹ 停止朗讀"; $("raGo").classList.add("on");
+  let built=null; try{ built=await raBuild(list,token); }catch(e){ built=null; }
+  if(!RA||RA.token!==token)return;
+  if(!built||!built.segs.length){ raStop(); $("raProg").textContent="音檔載入失敗，請檢查網路後再試一次"; return; }
+  RA.segs=built.segs; raAud.loop=RA.loop; raAud.src=URL.createObjectURL(built.blob);
+  $("raFloat").hidden=false; document.body.classList.add("ra-on"); RA.cur=-1; raShow(0);
+  raAud.play().catch(()=>{ $("rafPause").textContent="▶ 開始"; $("raProg").textContent="按浮動列的「▶ 開始」播放"; });
 });
-document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.target!=="overview")raStop(); }));
 $("rafStop").addEventListener("click",raStop);
-$("rafPause").addEventListener("click",()=>{
-  if(!RA)return;
-  if(!RA.paused){ RA.paused=true; clearTimeout(RA.t); try{RA.a&&RA.a.pause();}catch(e){} $("rafPause").textContent="▶ 繼續"; }
-  else { RA.paused=false; $("rafPause").textContent="⏸ 暫停";
-    if(RA.wait||!RA.a||RA.a.ended){ RA.wait=false; raStep(); } else { RA.a.play().catch(()=>raStep()); } }
-});
+$("rafPause").addEventListener("click",()=>{ if(!RA)return; if(raAud.paused)raAud.play().catch(()=>{}); else raAud.pause(); });
+$("rafPrev").addEventListener("click",()=>raJump(-1));
+$("rafNext").addEventListener("click",()=>raJump(1));
 
 
 /* ===== backup / restore of stars and progress ===== */
@@ -2736,19 +2795,19 @@ function levelPlan(key,y,m){
     if(u<=6){ const [a,b]=learn[u-1], c=chunks(b-a+1,4).map(([x,y2])=>[a+x-1,a+y2-1]);
       ph=1; title="學新字：第 "+pad(a)+"–"+pad(b)+" 題";
       tasks=[0,1,2,3].map(i=>({tx:"新字 "+pad(c[i][0])+"–"+pad(c[i][1])+"：看積木唸、聽音檔、不熟按 ☆",go:{tab:"drill",r:[c[i][0],c[i][1]]}}));
-      tasks.push({tx:"複習 "+pad(a)+"–"+pad(b)+"：「一次唸完」跟讀一遍",go:{tab:"overview"}});
+      tasks.push({tx:"複習 "+pad(a)+"–"+pad(b)+"：「通勤朗讀」跟讀一遍",go:{tab:"overview"}});
       go={tab:"drill",r:[a,b]};
     } else if(u===7){ ph=2; title="全卷複習（前半）：第 01–"+pad(half)+" 題";
       const g=chunks(half,4); tasks=g.map(([a,b])=>({tx:"逐題練習第 "+pad(a)+"–"+pad(b)+" 題，看積木不看字",go:{tab:"drill",r:[a,b]}}));
       tasks.push({tx:"★ 重點複習：把打星號的題目練到熟",go:{tab:"review"}}); go={tab:"drill",r:[1,half]};
     } else if(u===8){ ph=2; title="全卷複習（後半）：第 "+pad(half+1)+"–"+pad(N)+" 題";
       const g=chunks(N-half,4).map(([a,b])=>[a+half,b+half]); tasks=g.map(([a,b])=>({tx:"逐題練習第 "+pad(a)+"–"+pad(b)+" 題，看積木不看字",go:{tab:"drill",r:[a,b]}}));
-      tasks.push({tx:"全卷「一次唸完」跟讀，標記仍不熟的「再練」",go:{tab:"overview"}}); go={tab:"drill",r:[half+1,N]};
+      tasks.push({tx:"全卷「通勤朗讀」跟讀，標記仍不熟的「再練」",go:{tab:"overview"}}); go={tab:"drill",r:[half+1,N]};
     } else if(u===9){ ph=3; title="模擬錄音：分段練節奏";
       tasks=groups.map(([a,b],i)=>({tx:"模擬錄音第 "+pad(a)+"–"+pad(b)+" 題（選對應分組），回聽和標準音檔比對",go:{tab:"audio"}}));
       tasks.push({tx:"只錄「再練」的題目，重錄到滿意",go:{tab:"audio"}}); go={tab:"audio"};
     } else if(u===10){ ph=3; title="模擬錄音：全卷 5 分鐘內";
-      tasks=[{tx:"全卷模擬錄音，每題 2 秒，確認在 5 分鐘內",go:{tab:"audio"}},{tx:"回聽全卷，把唸不好的標「再練」或 ☆",go:{tab:"audio"}},{tx:"★ 重點複習＋「再練」題逐題練習",go:{tab:"review"}},{tx:"再錄一次全卷，比較和前天的差別",go:{tab:"audio"}},{tx:"全卷「一次唸完」跟讀，熟悉節奏",go:{tab:"overview"}}];
+      tasks=[{tx:"全卷模擬錄音，每題 2 秒，確認在 5 分鐘內",go:{tab:"audio"}},{tx:"回聽全卷，把唸不好的標「再練」或 ☆",go:{tab:"audio"}},{tx:"★ 重點複習＋「再練」題逐題練習",go:{tab:"review"}},{tx:"再錄一次全卷，比較和前天的差別",go:{tab:"audio"}},{tx:"全卷「通勤朗讀」跟讀，熟悉節奏",go:{tab:"overview"}}];
       go={tab:"audio"};
     } else if(u===11){ ph=4; title="模擬錄影：臉、嘴型、口白";
       tasks=[{tx:"模擬錄影：試鏡頭位置與光線，臉和嘴巴放進定位框",go:{tab:"record"}},{tx:"模擬錄影全卷一鏡到底（含開場口白）",go:{tab:"record"}},{tx:"回看影片，找出卡住的題目做 ★ 重點複習",go:{tab:"review"}},{tx:"再錄一次全卷，確認 5 分鐘內、聲音清楚",go:{tab:"record"}},{tx:"設定姓名與檔名，確認認證須知與報名方式",go:{tab:"info"}}];
@@ -2797,12 +2856,12 @@ function renderPlan(){
         '<div class="t-cd">距離'+curP.name+'認證截止 '+fmtD(curP.due)+' 23:59 還有 '+left+' 天</div>';
       T.innerHTML=html; $("plTodayGo").onclick=()=>planGo(task.go,curP.key);
       $("plTodayDone").onchange=e=>{ if(e.target.checked){ PLAN.done[k]=1; try{ if(!CI.days[ciToday()]){ ciRenderActs(); const c=$("ciActs").querySelector('input[value="plan"]'); if(c)c.checked=true; ciCheckIn(); } }catch(err){} } else delete PLAN.done[k]; savePlan(); renderPlan(); };
-    } else { html+='<div class="t-head"><b>'+fmtD(today)+'</b><span class="t-chip" style="background:var(--muted)">預備日</span></div><div class="t-task">先打開試題總覽，用「一次唸完」把'+curP.name+'全卷聽一遍，熟悉 SoR專利注音積木。</div><div class="row"><button class="btn primary" id="plTodayGo">打開試題總覽 →</button></div>';
+    } else { html+='<div class="t-head"><b>'+fmtD(today)+'</b><span class="t-chip" style="background:var(--muted)">預備日</span></div><div class="t-task">先打開試題總覽，用「通勤朗讀」把'+curP.name+'全卷聽一遍，熟悉 SoR專利注音積木。</div><div class="row"><button class="btn primary" id="plTodayGo">打開試題總覽 →</button></div>';
       T.innerHTML=html; $("plTodayGo").onclick=()=>planGo({tab:"overview"},curP.key); }
   } else {
     const nextP=plans.find(p=>today<p.pStart);
     if(nextP){ const d=Math.round((nextP.pStart-today)/DAY);
-      html+='<div class="t-head"><b>'+fmtD(today)+'</b><span class="t-chip" style="background:var(--g-s)">日程還沒開始</span></div><div class="t-task">'+nextP.name+'從 '+nextP.pStart.getFullYear()+'/'+fmtD(nextP.pStart)+' 開始，還有 '+d+' 天。現在可以先用「一次唸完」把全卷聽幾遍。</div><div class="row"><button class="btn primary" id="plTodayGo">先聽'+nextP.name+'全卷 →</button></div>';
+      html+='<div class="t-head"><b>'+fmtD(today)+'</b><span class="t-chip" style="background:var(--g-s)">日程還沒開始</span></div><div class="t-task">'+nextP.name+'從 '+nextP.pStart.getFullYear()+'/'+fmtD(nextP.pStart)+' 開始，還有 '+d+' 天。現在可以先用「通勤朗讀」把全卷聽幾遍。</div><div class="row"><button class="btn primary" id="plTodayGo">先聽'+nextP.name+'全卷 →</button></div>';
       T.innerHTML=html; $("plTodayGo").onclick=()=>planGo({tab:"overview"},nextP.key);
     } else { T.innerHTML=html+'<div class="t-task">這份日程已經結束。要排下一輪，請改「開始月份」。</div>'; }
   }
@@ -2810,7 +2869,7 @@ function renderPlan(){
   if(!PLAN.lv||!plans.some(p=>p.key===PLAN.lv))PLAN.lv=(curP||plans[0]).key;
   $("plLvTabs").innerHTML=plans.map(p=>'<button data-pllv="'+p.key+'" aria-pressed="'+(p.key===PLAN.lv)+'">字典'+p.name+'（'+fmtD(p.pStart)+'–'+fmtD(p.due)+'）</button>').join("");
   const P=plans.find(p=>p.key===PLAN.lv);
-  let g=''; if(P.prepDays>0)g+='<div class="pl-u ph0"><header><b>預備</b><span>'+fmtD(P.pStart)+'–'+fmtD(new Date(P.units[0].start.getTime()-DAY))+'</span></header><h4>熟悉網站與全卷</h4><ul><li><span></span><span></span><span class="tx">試題總覽「一次唸完」聽全卷；設定姓名與錄影位置</span></li></ul></div>';
+  let g=''; if(P.prepDays>0)g+='<div class="pl-u ph0"><header><b>預備</b><span>'+fmtD(P.pStart)+'–'+fmtD(new Date(P.units[0].start.getTime()-DAY))+'</span></header><h4>熟悉網站與全卷</h4><ul><li><span></span><span></span><span class="tx">試題總覽「通勤朗讀」聽全卷；設定姓名與錄影位置</span></li></ul></div>';
   g+=P.units.map(u=>{ const cur=today>=d0(u.start)&&today<=d0(u.end), past=today>d0(u.end);
     return '<div class="pl-u ph'+u.ph+(cur?' cur':'')+(past?' past':'')+'"><header><b>單元 '+u.u+'</b><span>'+fmtD(u.start)+'–'+fmtD(u.end)+(u.u===12?'・截止 23:59':'')+'</span></header><h4>'+u.title+'</h4><ul>'+
       u.tasks.map((tk,i)=>{ const d=u.days[i], k=pKey(P.key,u.u,i), dn=!!PLAN.done[k], td=d&&d0(d).getTime()===today.getTime();
