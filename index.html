@@ -841,6 +841,19 @@ footer.foot a{color:#fff;text-decoration-color:#fff}
 .lvc-acts{display:flex;flex-wrap:wrap;gap:8px}
 .lvc-go{background:var(--field);border-color:var(--field);color:var(--field-ink)}
 .eg{background:var(--bg);border-radius:10px;padding:8px 12px;font-weight:700;color:var(--ink)}
+/* film notes */
+.film-list{list-style:none;margin:4px 0 12px;padding:0;display:grid;gap:10px}
+.film-list li{display:grid;gap:2px;padding-left:14px;border-left:4px solid var(--red)}
+.film-list b{font-size:16px}
+.film-list span{color:var(--ink)}
+.yt{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#1d2420;border:2px solid var(--edge)}
+.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt-cover{all:unset;position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;cursor:pointer;color:#fff;background:radial-gradient(circle at 50% 45%,#3a4a3f,#1d2420)}
+.yt-btn{width:68px;height:48px;border-radius:14px;background:#C1272D;display:grid;place-items:center;font-size:22px}
+.yt-t{font-weight:700;font-size:15px;padding:0 16px;text-align:center}
+.yt-cover:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.film-links{margin:10px 0 0}
+.film-links .btn{color:var(--ink)}
 /* footer band */
 .linkish{border:0;background:none;color:var(--ink);text-decoration:underline;text-decoration-color:var(--green);text-underline-offset:3px;font-size:13.5px;padding:0 4px}
 footer.foot{background:var(--field);color:var(--field-ink);border:0;border-radius:22px;padding:16px 20px;margin-top:36px}
@@ -1269,7 +1282,8 @@ footer.foot a{color:var(--field-ink);text-decoration-color:var(--field-ink)}
     <article class="ocard">
       <h2 class="otab">正式錄影區</h2>
       <p>這裡錄的是要上傳的<b>正式認證影片</b>：只錄你的畫面和聲音，不加字幕。題目提示顯示在鏡頭預覽<b>下方</b>，只有你看得到，不會錄進影片。進入錄影區後可以選<b>去背背景</b>（素白、淺灰、薄荷綠、柔光，或 SoR藍灰、SoR安迪哥、SoR相撲、SoR手牽手背板）和<b>美顏</b>，讓畫面乾淨、沒有雜物。</p>
-      <p>按下開始後，錄影會先留 <b>5 秒開場</b>（說開場口白：姓名與認證級別），接著逐題唸；最後一題唸完再留 <b>5 秒結尾</b>，然後自動停止。預估時間＝開場 5 秒＋題數 × 每題秒數＋結尾 5 秒。</p>
+      <p><b>依示範影片作答</b>：開場先唸「字典○○認證」，之後每一題<b>先唸題號、再唸單字</b>；全程一鏡到底，不剪輯、不暫停。<a class="linkish" data-go="info">看影片拍攝須知</a></p>
+      <p>按下開始後，錄影會先留 <b>5 秒開場</b>（唸「字典○○認證」），接著逐題唸；最後一題唸完再留 <b>5 秒結尾</b>，然後自動停止。預估時間＝開場 5 秒＋題數 × 每題秒數＋結尾 5 秒。</p>
       <div class="f-setup">
         <div class="f-row"><span>級別</span><b id="fsLevel">字典初級認證・120 題</b></div>
         <div class="f-row"><span>檔名</span><b id="fsFile">姓名_字典初級認證</b><button class="linkish" data-go="info">改姓名</button></div>
@@ -1448,6 +1462,20 @@ footer.foot a{color:var(--field-ink);text-decoration-color:var(--field-ink)}
           <li>本測驗語調、發音、咬字皆依照《SoR 腦科學拼讀字典》為準。</li>
           <li><b class="red">字典各級認證，皆限時 5 分鐘內完成。</b>「模擬錄音」和「模擬錄影」會幫你估算時間。</li>
         </ol>
+      </article>
+
+      <article class="ocard film-card">
+        <h2 class="otab">影片拍攝須知</h2>
+        <ul class="film-list">
+          <li><b>依示範影片開頭作答</b><span>先唸「字典○○認證」，接著每一題<em>先唸題號、再唸單字</em>。</span></li>
+          <li><b>設備不需專業級</b><span>確保影像、聲音清晰流暢，<em>能清楚辨認臉部嘴型</em>，並選擇合適的拍攝地點即可。例：安靜、光線充足的室內最佳。</span></li>
+          <li><b>全程一鏡到底</b><span>拍攝過程<em>請勿剪輯、暫停</em>，影片須一鏡到底完成錄製。</span></li>
+        </ul>
+        <div class="yt">
+          <button class="yt-cover" id="ytPlay" type="button" aria-label="播放示範影片"><span class="yt-btn">▶</span><span class="yt-t">示範影片：字典認證怎麼唸、怎麼拍</span></button>
+        </div>
+        <p class="film-links"><a class="btn" href="https://youtu.be/bXoHAuHRmGc" target="_blank" rel="noopener">▶ 在 YouTube 開啟示範影片 ↗</a></p>
+        <p class="hint" style="margin:8px 0 0">蕭博士 SoR 美語保有使用本認證影片之權限。</p>
       </article>
 
       <article class="ocard">
@@ -2950,6 +2978,7 @@ function switchYear(y){
 }
 $("years").addEventListener("click",e=>{ const b=e.target.closest("[data-year]"); if(b)switchYear(b.dataset.year); });
 document.addEventListener("click",e=>{ const g=e.target.closest("[data-golv]"); if(!g)return; switchYear("2027"); setLevel(g.dataset.golv); const t=document.querySelector('nav.tabs button[data-target="overview"]'); if(t){t.click(); window.scrollTo({top:0,behavior:"smooth"});} });
+$("ytPlay").addEventListener("click",()=>{ const f=document.createElement("iframe"); f.src="https://www.youtube-nocookie.com/embed/bXoHAuHRmGc?autoplay=1&rel=0"; f.title="字典認證示範影片"; f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen=true; $("ytPlay").replaceWith(f); });
 /* word search: both years, all levels */
 const WS_ALL=[]; [["2027",LEVELS_2027],["2026",LEVELS_2026]].forEach(([y,lvs])=>lvs.forEach(l=>l.items.forEach(([n,w,k])=>WS_ALL.push({y,key:l.key,lv:l.name,n,w,k,lw:w.toLowerCase()}))));
 let wsHits=[], wsSel=-1;
